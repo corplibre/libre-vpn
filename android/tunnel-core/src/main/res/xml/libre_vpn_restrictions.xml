@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction
+        android:key="tunnels"
+        android:restrictionType="bundle_array"
+        android:title="@string/mc_tunnels_title"
+        android:description="@string/mc_tunnels_description">
+        <restriction
+            android:key="tunnel"
+            android:restrictionType="bundle"
+            android:title="@string/mc_tunnel_title">
+            <restriction
+                android:key="name"
+                android:restrictionType="string"
+                android:title="@string/mc_tunnel_name_title"
+                android:description="@string/mc_tunnel_name_description" />
+            <restriction
+                android:key="protocol"
+                android:restrictionType="string"
+                android:title="@string/mc_tunnel_protocol_title"
+                android:description="@string/mc_tunnel_protocol_description" />
+            <restriction
+                android:key="config"
+                android:restrictionType="string"
+                android:title="@string/mc_tunnel_config_title"
+                android:description="@string/mc_tunnel_config_description" />
+            <restriction
+                android:key="config_base64"
+                android:restrictionType="string"
+                android:title="@string/mc_tunnel_config_base64_title"
+                android:description="@string/mc_tunnel_config_base64_description" />
+            <restriction
+                android:key="apps"
+                android:restrictionType="string"
+                android:title="@string/mc_tunnel_apps_title"
+                android:description="@string/mc_tunnel_apps_description" />
+            <restriction
+                android:key="routes"
+                android:restrictionType="string"
+                android:title="@string/mc_tunnel_routes_title"
+                android:description="@string/mc_tunnel_routes_description" />
+        </restriction>
+    </restriction>
+    <restriction
+        android:key="active_tunnel"
+        android:restrictionType="string"
+        android:title="@string/mc_active_tunnel_title"
+        android:description="@string/mc_active_tunnel_description" />
+    <restriction
+        android:key="auto_connect"
+        android:restrictionType="bool"
+        android:title="@string/mc_auto_connect_title"
+        android:description="@string/mc_auto_connect_description"
+        android:defaultValue="false" />
+    <restriction
+        android:key="allow_switch"
+        android:restrictionType="bool"
+        android:title="@string/mc_allow_switch_title"
+        android:description="@string/mc_allow_switch_description"
+        android:defaultValue="false" />
+    <restriction
+        android:key="allow_user_disconnect"
+        android:restrictionType="bool"
+        android:title="@string/mc_allow_user_disconnect_title"
+        android:description="@string/mc_allow_user_disconnect_description"
+        android:defaultValue="false" />
+    <restriction
+        android:key="allow_user_profiles"
+        android:restrictionType="bool"
+        android:title="@string/mc_allow_user_profiles_title"
+        android:description="@string/mc_allow_user_profiles_description"
+        android:defaultValue="false" />
+    <restriction
+        android:key="slot_owner"
+        android:restrictionType="choice"
+        android:title="@string/mc_slot_owner_title"
+        android:description="@string/mc_slot_owner_description"
+        android:defaultValue="vpn_app"
+        android:entries="@array/mc_slot_owner_entries"
+        android:entryValues="@array/mc_slot_owner_values" />
+    <restriction
+        android:key="disable_config_export"
+        android:restrictionType="bool"
+        android:title="@string/mc_disable_config_export_title"
+        android:description="@string/mc_disable_config_export_description"
+        android:defaultValue="false" />
+</restrictions>

@@ -1,0 +1,20 @@
+plugins {
+  id "com.android.library"
+  id "expo-module-gradle-plugin"
+}
+
+group = "info.rex.libre.vpn"
+version = "0.1.0"
+
+android {
+  namespace "info.rex.libre.vpn.expo"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  implementation project(":tunnel-core")
+  implementation project(":engine-wireguard")
+}

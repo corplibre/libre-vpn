@@ -1,0 +1,17 @@
+// Standalone build of the native libraries, for unit tests without the Expo app.
+// The app includes the same two projects through app/plugins/with-tunnel-libs.js.
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "libre-vpn-android"
+include ":tunnel-core", ":engine-wireguard"

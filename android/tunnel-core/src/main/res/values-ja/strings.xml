@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="libre_vpn_channel">VPN の状態</string>
+    <string name="libre_vpn_notification">libre-vpn が VPN を管理しています</string>
+    <string name="mc_tunnels_title">VPN 接続先</string>
+    <string name="mc_tunnels_description">この端末に配る接続先の一覧。</string>
+    <string name="mc_tunnel_title">接続先</string>
+    <string name="mc_tunnel_name_title">名前</string>
+    <string name="mc_tunnel_name_description">必須。接続先の名前。</string>
+    <string name="mc_tunnel_protocol_title">プロトコル</string>
+    <string name="mc_tunnel_protocol_description">wireguard（省略時）。他はまだ未対応。</string>
+    <string name="mc_tunnel_config_title">設定</string>
+    <string name="mc_tunnel_config_description">wg-quick 形式の本文。</string>
+    <string name="mc_tunnel_config_base64_title">設定（Base64）</string>
+    <string name="mc_tunnel_config_base64_description">同じ本文を Base64 にしたもの。改行を入力できない管理画面向け。</string>
+    <string name="mc_tunnel_apps_title">対象アプリ</string>
+    <string name="mc_tunnel_apps_description">トンネルを通すアプリのパッケージ名（カンマ区切り）。本文より優先。</string>
+    <string name="mc_tunnel_routes_title">経路</string>
+    <string name="mc_tunnel_routes_description">トンネルに通す宛先（例 10.0.0.0/8、カンマ区切り）。本文より優先。</string>
+    <string name="mc_active_tunnel_title">使う接続先</string>
+    <string name="mc_active_tunnel_description">使う接続先の名前。省略時は一覧の先頭。</string>
+    <string name="mc_auto_connect_title">自動で接続</string>
+    <string name="mc_auto_connect_description">設定が届いた時と端末の起動時に接続する。常時接続の指定がない端末では、初回に VPN の同意が必要。</string>
+    <string name="mc_allow_switch_title">切り替えを許可</string>
+    <string name="mc_allow_switch_description">利用者が接続先を切り替えられる。</string>
+    <string name="mc_allow_user_disconnect_title">切断を許可</string>
+    <string name="mc_allow_user_disconnect_description">利用者がアプリで切断できる。</string>
+    <string name="mc_allow_user_profiles_title">利用者の追加を許可</string>
+    <string name="mc_allow_user_profiles_description">利用者が接続先を追加できる。この版では追加の画面はない。</string>
+    <string name="mc_slot_owner_title">VPN の持ち主</string>
+    <string name="mc_slot_owner_description">この端末で VPN を担当するもの。このアプリ以外を選ぶと接続しない。</string>
+    <string name="mc_disable_config_export_title">設定の書き出しを禁止</string>
+    <string name="mc_disable_config_export_description">配られた接続先は常に書き出せない。</string>
+    <string-array name="mc_slot_owner_entries">
+        <item>このアプリ</item>
+        <item>他のアプリの内蔵トンネル</item>
+        <item>別の VPN アプリ</item>
+        <item>VPN を使わない</item>
+    </string-array>
+</resources>

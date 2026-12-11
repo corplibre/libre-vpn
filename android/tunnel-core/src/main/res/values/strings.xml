@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="libre_vpn_channel">VPN status</string>
+    <string name="libre_vpn_notification">VPN is managed by libre-vpn</string>
+    <string name="mc_tunnels_title">VPN tunnels</string>
+    <string name="mc_tunnels_description">Connections provided to this device.</string>
+    <string name="mc_tunnel_title">Tunnel</string>
+    <string name="mc_tunnel_name_title">Name</string>
+    <string name="mc_tunnel_name_description">Required. Unique name of the tunnel.</string>
+    <string name="mc_tunnel_protocol_title">Protocol</string>
+    <string name="mc_tunnel_protocol_description">wireguard (default). Others are not supported yet.</string>
+    <string name="mc_tunnel_config_title">Configuration</string>
+    <string name="mc_tunnel_config_description">wg-quick configuration text.</string>
+    <string name="mc_tunnel_config_base64_title">Configuration (Base64)</string>
+    <string name="mc_tunnel_config_base64_description">The same text Base64 encoded, for consoles without multi-line input.</string>
+    <string name="mc_tunnel_apps_title">Allowed apps</string>
+    <string name="mc_tunnel_apps_description">Comma separated package names that use the tunnel. Overrides the configuration.</string>
+    <string name="mc_tunnel_routes_title">Routes</string>
+    <string name="mc_tunnel_routes_description">Comma separated destinations such as 10.0.0.0/8. Overrides the configuration.</string>
+    <string name="mc_active_tunnel_title">Active tunnel</string>
+    <string name="mc_active_tunnel_description">Name of the tunnel to use. Default: the first one.</string>
+    <string name="mc_auto_connect_title">Connect automatically</string>
+    <string name="mc_auto_connect_description">Connect when the configuration arrives and at startup. Without always-on VPN the user must accept the Android VPN prompt once.</string>
+    <string name="mc_allow_switch_title">Allow switching</string>
+    <string name="mc_allow_switch_description">The user may choose another tunnel.</string>
+    <string name="mc_allow_user_disconnect_title">Allow disconnecting</string>
+    <string name="mc_allow_user_disconnect_description">The user may disconnect in the app.</string>
+    <string name="mc_allow_user_profiles_title">Allow own tunnels</string>
+    <string name="mc_allow_user_profiles_description">The user may add tunnels. Not available in this version.</string>
+    <string name="mc_slot_owner_title">VPN owner</string>
+    <string name="mc_slot_owner_description">Which app provides the VPN on this device. Anything but this app stops it from connecting.</string>
+    <string name="mc_disable_config_export_title">Disable configuration export</string>
+    <string name="mc_disable_config_export_description">Managed tunnels are never exportable.</string>
+    <string-array name="mc_slot_owner_entries">
+        <item>This app</item>
+        <item>Tunnel built into another app</item>
+        <item>Another VPN app</item>
+        <item>No VPN</item>
+    </string-array>
+    <string-array name="mc_slot_owner_values" translatable="false">
+        <item>vpn_app</item>
+        <item>embedded</item>
+        <item>external</item>
+        <item>none</item>
+    </string-array>
+</resources>

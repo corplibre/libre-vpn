@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["info.rex.libre.vpn.expo.LibreTunnelModule"]
+  }
+}

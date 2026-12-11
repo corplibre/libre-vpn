@@ -1,0 +1,48 @@
+apply plugin: "com.android.library"
+apply plugin: "org.jetbrains.kotlin.android"
+
+def ndk = rootProject.findProperty("ndkVersion") ?: "27.1.12297006"
+def abis = (findProperty("reactNativeArchitectures") ?: "arm64-v8a,armeabi-v7a,x86_64,x86").split(",")*.trim()
+def nativeLibs = layout.buildDirectory.dir("wg-go/jniLibs")
+
+android {
+    namespace "info.rex.libre.vpn.wireguard"
+    compileSdk 36
+    ndkVersion ndk
+    defaultConfig {
+        minSdk 24
+        consumerProguardFiles "consumer-rules.pro"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main.jniLibs.srcDirs += [nativeLibs.get().asFile]
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+def buildWireGuardGo = tasks.register("buildWireGuardGo", Exec) {
+    inputs.files(fileTree("go"))
+    inputs.property("abis", abis.join(","))
+    inputs.property("ndk", ndk.toString())
+    outputs.dir(nativeLibs)
+    commandLine(["sh", file("go/build.sh").absolutePath,
+                 android.ndkDirectory.absolutePath,
+                 nativeLibs.get().asFile.absolutePath,
+                 layout.buildDirectory.dir("wg-go/work").get().asFile.absolutePath,
+                 new File(gradle.gradleUserHomeDir, "caches/golang").absolutePath] + abis.toList())
+}
+tasks.named("preBuild") { dependsOn(buildWireGuardGo) }
+
+dependencies {
+    implementation project(":tunnel-core")
+    implementation "androidx.annotation:annotation:1.9.1"
+    implementation "androidx.collection:collection:1.5.0"
+    compileOnly "com.google.code.findbugs:jsr305:3.0.2"
+    testImplementation "junit:junit:4.13.2"
+}
