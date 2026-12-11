@@ -125,16 +125,22 @@ class TunnelController private constructor(private val context: Context) {
         save(next)
 
         val situation = Situation(
-            config, stored.profiles, running, stored.userChoice, stored.userDisconnected, LibreVpnService.alwaysOn,
+            config, stored.profiles, running, stored.userChoice, stored.userDisconnected, alwaysOn(),
         )
-        when (val action = decide(situation, trigger)) {
+        val action = decide(situation, trigger)
+        Log.i(
+            TAG,
+            "${trigger.javaClass.simpleName}: ${action.javaClass.simpleName} " +
+                "(tunnels=${stored.profiles.size}, managed=${config.managed}, alwaysOn=${situation.alwaysOn})",
+        )
+        when (action) {
             is Action.Start -> {
                 if (trigger is Trigger.UserConnect) save(stored.copy(userChoice = trigger.name))
                 start(action.profile)
             }
             is Action.Stop -> {
                 if (action.reason == "user") save(stored.copy(userDisconnected = true))
-                stop(keepService = action.reason != "user" && LibreVpnService.alwaysOn)
+                stop(keepService = action.reason != "user" && alwaysOn())
             }
             is Action.Reject -> {
                 Log.w(TAG, "Rejected: ${action.reason}")
@@ -151,6 +157,8 @@ class TunnelController private constructor(private val context: Context) {
         }
     }
 
+    private fun alwaysOn() = LibreVpnService.alwaysOn(tunnelUp = session != null)
+
     private fun permissionMissing(): Boolean =
         config.slotOwner == SlotOwner.VPN_APP && VpnService.prepare(context) != null
 
@@ -158,6 +166,7 @@ class TunnelController private constructor(private val context: Context) {
         // Only reached when this app owns the slot: prepare() alone can take it from another app.
         needsPermission = VpnService.prepare(context) != null
         if (needsPermission) {
+            Log.w(TAG, "Waiting for the user to allow the VPN")
             state = TunnelState.DISCONNECTED
             error = null
             return
@@ -166,11 +175,12 @@ class TunnelController private constructor(private val context: Context) {
         state = TunnelState.CONNECTING
         error = null
         publish()
+        var host: Host? = null
         try {
             val service = LibreVpnService.obtain(context)
             // The new interface replaces the old one, so the old engine is stopped afterwards
             // and traffic does not leave the VPN in between.
-            val next = engine.start(profile, Host(service, profile))
+            val next = engine.start(profile, Host(service, profile).also { host = it })
             session?.stop()
             session = next
             running = profile
@@ -179,8 +189,14 @@ class TunnelController private constructor(private val context: Context) {
         } catch (e: Exception) {
             val code = (e as? EngineException)?.code ?: "start_failed"
             Log.e(TAG, "Could not connect ${profile.name}: $code", e)
-            // If the previous tunnel is still there, keep it.
-            if (session != null) error = code else fail(code)
+            // Keep the previous tunnel, unless the new interface has already replaced it.
+            if (host?.established == true) stopSession()
+            if (session != null) {
+                state = TunnelState.CONNECTED
+                error = code
+            } else {
+                fail(code)
+            }
         }
     }
 
@@ -222,7 +238,7 @@ class TunnelController private constructor(private val context: Context) {
         selectedTunnel = selectProfile(config, stored.profiles, stored.userChoice)?.name,
         error = error,
         needsPermission = needsPermission,
-        alwaysOn = LibreVpnService.alwaysOn,
+        alwaysOn = alwaysOn(),
         allowSwitch = config.allowSwitch,
         allowUserDisconnect = config.allowUserDisconnect,
         tunnels = stored.profiles.map { it.name to it.protocol },
@@ -237,6 +253,9 @@ class TunnelController private constructor(private val context: Context) {
     }
 
     private class Host(private val service: LibreVpnService, private val profile: Profile) : EngineHost {
+        var established = false
+            private set
+
         override fun establish(params: NetworkParams): Int {
             val effective = params.restrictedBy(profile)
             val builder = service.newBuilder()
@@ -261,6 +280,7 @@ class TunnelController private constructor(private val context: Context) {
             service.setUnderlyingNetworks(null)
             builder.setBlocking(true)
             val descriptor = builder.establish() ?: throw EngineException("tun_creation_failed")
+            established = true
             return descriptor.detachFd()
         }
 

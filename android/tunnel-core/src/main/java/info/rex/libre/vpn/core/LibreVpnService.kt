@@ -29,7 +29,7 @@ class LibreVpnService : VpnService() {
         val bySystem = intent == null || intent.action != ACTION_INTERNAL
         if (bySystem) {
             Log.i(TAG, "Started by the system (always-on VPN)")
-            startedBySystem = true
+            systemWantsVpn = true
             TunnelController.get(this).handle(Trigger.AlwaysOn)
         }
         return START_STICKY
@@ -43,7 +43,7 @@ class LibreVpnService : VpnService() {
     override fun onDestroy() {
         synchronized(lock) {
             instance = CompletableFuture()
-            startedBySystem = false
+            systemWantsVpn = false
         }
         TunnelController.get(this).onServiceDestroyed()
         super.onDestroy()
@@ -93,14 +93,22 @@ class LibreVpnService : VpnService() {
         private var instance = CompletableFuture<LibreVpnService>()
 
         @Volatile
-        private var startedBySystem = false
+        private var systemWantsVpn = false
 
-        /** Whether the system runs this app as the always-on VPN. */
-        internal val alwaysOn: Boolean
-            get() {
-                val service = synchronized(lock) { instance }.getNow(null) ?: return false
-                return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) service.isAlwaysOn else startedBySystem
+        /**
+         * Whether the system runs this app as the always-on VPN.
+         *
+         * [VpnService.isAlwaysOn] is only meaningful while a tunnel is established and answers
+         * false otherwise. So without a tunnel the last known answer stands, starting with the
+         * fact that the system started the service.
+         */
+        internal fun alwaysOn(tunnelUp: Boolean): Boolean {
+            val service = synchronized(lock) { instance }.getNow(null) ?: return false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                if (service.isAlwaysOn) systemWantsVpn = true else if (tunnelUp) systemWantsVpn = false
             }
+            return systemWantsVpn
+        }
 
         /** Returns the running service, starting it if needed. Must not be called on the main thread. */
         internal fun obtain(context: Context): LibreVpnService {
