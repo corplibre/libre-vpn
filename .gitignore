@@ -1,0 +1,15 @@
+.DS_Store
+build/
+.gradle/
+.cxx/
+local.properties
+node_modules/
+.expo/
+app/android/
+app/ios/
+*.apk
+*.aab
+*.jks
+*.keystore
+e2e/out/
+e2e/**/*.conf
