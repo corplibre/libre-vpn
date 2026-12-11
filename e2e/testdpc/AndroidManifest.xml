@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Device owner used only for tests. Install on a throwaway emulator. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="test.dpc">
+    <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
+    <application android:testOnly="true" android:label="TestDPC">
+        <receiver android:name=".Admin" android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data android:name="android.app.device_admin" android:resource="@xml/admin" />
+            <intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter>
+        </receiver>
+        <!-- DUMP: only adb shell can send to this receiver. -->
+        <receiver android:name=".Push" android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>
