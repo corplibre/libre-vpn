@@ -7,6 +7,9 @@ const en = {
   allow: 'Allow VPN',
   connect: 'Connect',
   disconnect: 'Disconnect',
+  load: 'Load configuration file',
+  remove: 'Delete',
+  empty: 'No tunnels yet. Load a WireGuard configuration file.',
   problem: 'Configuration problem',
 };
 
@@ -19,6 +22,9 @@ const ja: typeof en = {
   allow: 'VPN を許可',
   connect: '接続',
   disconnect: '切断',
+  load: '設定ファイルを読み込む',
+  remove: '削除',
+  empty: '接続先がありません。WireGuard の設定ファイルを読み込んでください。',
   problem: '設定に問題があります',
 };
 

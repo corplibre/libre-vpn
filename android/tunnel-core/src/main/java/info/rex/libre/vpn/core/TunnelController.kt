@@ -16,6 +16,8 @@ import java.util.concurrent.TimeUnit
 
 enum class TunnelState { DISCONNECTED, CONNECTING, CONNECTED, FAILED }
 
+data class TunnelInfo(val name: String, val protocol: String, val addedByUser: Boolean)
+
 /** Everything a UI may know. Contains no configuration content. */
 data class Snapshot(
     val managed: Boolean,
@@ -28,7 +30,8 @@ data class Snapshot(
     val alwaysOn: Boolean,
     val allowSwitch: Boolean,
     val allowUserDisconnect: Boolean,
-    val tunnels: List<Pair<String, String>>,
+    val allowUserProfiles: Boolean,
+    val tunnels: List<TunnelInfo>,
     val problems: List<Problem>,
     val stats: Stats,
 )
@@ -93,6 +96,53 @@ class TunnelController private constructor(private val context: Context) {
         worker.execute { done(buildSnapshot()) }
     }
 
+    /** Adds a profile the person picked, if policy allows it. */
+    fun importProfile(name: String, content: String, done: (Snapshot) -> Unit = {}) {
+        worker.execute {
+            try {
+                apply(Trigger.ConfigChanged)
+                val profile = Profile(name.trim(), "wireguard", content)
+                val problem = importProblem(profile, profiles(), config, ::validate)
+                if (problem != null) {
+                    Log.w(TAG, "Import rejected: $problem")
+                    error = problem
+                } else {
+                    save(stored.copy(userProfiles = stored.userProfiles.filter { it.name != profile.name } + profile))
+                    error = null
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Could not import a profile: ${e.javaClass.simpleName}")
+                error = "internal_error"
+            }
+            done(publish())
+        }
+    }
+
+    /** Deletes a profile the person added. Delivered profiles cannot be removed this way. */
+    fun removeProfile(name: String, done: (Snapshot) -> Unit = {}) {
+        worker.execute {
+            // Stop first, so that deleting the running profile does not switch to another one.
+            val runningIsOwn = running?.name == name && stored.profiles.none { it.name == name }
+            if (runningIsOwn) stop(keepService = alwaysOn())
+            save(
+                stored.copy(
+                    userProfiles = stored.userProfiles.filter { it.name != name },
+                    userChoice = stored.userChoice.takeIf { it != name },
+                )
+            )
+            error = null
+            done(publish())
+        }
+    }
+
+    /** Shows a failure that happened before the profile reached the controller. */
+    fun importFailed(code: String, done: (Snapshot) -> Unit = {}) {
+        worker.execute {
+            error = code
+            done(publish())
+        }
+    }
+
     /** The system or another app took the VPN away. Do not fight for it. */
     internal fun onRevoked() {
         worker.execute {
@@ -125,13 +175,13 @@ class TunnelController private constructor(private val context: Context) {
         save(next)
 
         val situation = Situation(
-            config, stored.profiles, running, stored.userChoice, stored.userDisconnected, alwaysOn(),
+            config, profiles(), running, stored.userChoice, stored.userDisconnected, alwaysOn(),
         )
         val action = decide(situation, trigger)
         Log.i(
             TAG,
             "${trigger.javaClass.simpleName}: ${action.javaClass.simpleName} " +
-                "(tunnels=${stored.profiles.size}, managed=${config.managed}, alwaysOn=${situation.alwaysOn})",
+                "(tunnels=${situation.profiles.size}, managed=${config.managed}, alwaysOn=${situation.alwaysOn})",
         )
         when (action) {
             is Action.Start -> {
@@ -148,7 +198,7 @@ class TunnelController private constructor(private val context: Context) {
             }
             Action.Keep -> {
                 // Drop errors about a configuration that is no longer there.
-                if (session == null && stored.profiles.isEmpty()) {
+                if (session == null && profiles().isEmpty()) {
                     state = TunnelState.DISCONNECTED
                     error = null
                 }
@@ -156,6 +206,8 @@ class TunnelController private constructor(private val context: Context) {
             }
         }
     }
+
+    private fun profiles() = effectiveProfiles(stored.profiles, stored.userProfiles, config)
 
     private fun alwaysOn() = LibreVpnService.alwaysOn(tunnelUp = session != null)
 
@@ -235,13 +287,16 @@ class TunnelController private constructor(private val context: Context) {
         slotOwner = config.slotOwner,
         state = state,
         activeTunnel = running?.name,
-        selectedTunnel = selectProfile(config, stored.profiles, stored.userChoice)?.name,
+        selectedTunnel = selectProfile(config, profiles(), stored.userChoice)?.name,
         error = error,
         needsPermission = needsPermission,
         alwaysOn = alwaysOn(),
         allowSwitch = config.allowSwitch,
         allowUserDisconnect = config.allowUserDisconnect,
-        tunnels = stored.profiles.map { it.name to it.protocol },
+        allowUserProfiles = config.allowUserProfiles,
+        tunnels = profiles().map { own ->
+            TunnelInfo(own.name, own.protocol, addedByUser = stored.profiles.none { it.name == own.name })
+        },
         problems = config.problems,
         stats = session?.stats() ?: Stats(),
     )

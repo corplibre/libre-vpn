@@ -125,6 +125,12 @@ sleep 10
 wait_boot
 check "after a reboot it connects by itself" via 10.99.0.2
 
+echo "--- network change"
+a shell svc wifi disable
+check "Wi-Fi off, mobile data: the tunnel keeps carrying traffic" via 10.99.0.2
+a shell svc wifi enable
+check "Wi-Fi back: still carrying traffic" via 10.99.0.2
+
 echo "--- configuration before always-on"
 always_on off
 push "{}"
@@ -142,6 +148,7 @@ check "shows the managed tunnel" shows office
 check "no disconnect button unless allowed" hides Disconnect
 a shell "grep -c 'android.widget.EditText' /sdcard/ui.xml" >"$out/edittexts.txt" 2>/dev/null
 check "no input fields" grep -qx 0 "$out/edittexts.txt"
+check "no file import unless allowed" hides "Load configuration file"
 a exec-out screencap -p >"$out/managed.png"
 push "{'tunnels': [office], 'allow_user_disconnect': True}"
 check "disconnect button when allowed" shows Disconnect
@@ -150,7 +157,12 @@ check "disconnect button disconnects" interface_down
 check "connect button is offered" shows Connect
 tap Connect
 check "connect button reconnects" via 10.99.0.2
+push "{'tunnels': [office], 'allow_user_profiles': True}"
+check "file import when allowed" shows "Load configuration file"
 push "{}"
+a shell am force-stop $PKG
+push "{'auto_connect': False}"
+a shell am start -n $PKG/.MainActivity >/dev/null
 check "without configuration it says it is waiting" shows "Waiting for configuration from your administrator."
 a exec-out screencap -p >"$out/waiting.png"
 
@@ -166,6 +178,42 @@ tap "Allow VPN"
 check "the system consent dialog appears" shows OK
 tap OK
 check "auto_connect connects after consent" via 10.99.0.2
+
+echo "--- unmanaged device: the user loads a file"
+push "{}"
+a shell dpm remove-active-admin test.dpc/.Admin >/dev/null
+a uninstall test.dpc >/dev/null
+a uninstall $PKG >/dev/null
+a install "$apk" >/dev/null || exit 1
+a push "$out/client1.conf" /sdcard/Download/e2e-import.conf >/dev/null
+a shell am start -n $PKG/.MainActivity >/dev/null
+check "offers to load a file" shows "Load configuration file"
+tap "Load configuration file"
+sleep 3
+# The picker may open on the list of recent files.
+if ! shows e2e-import.conf; then
+    xy=$(screen | tr '>' '\n' | sed -n 's/.*content-desc="Show roots".*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | head -1)
+    read -r x1 y1 x2 y2 <<<"$xy" && a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+    sleep 2
+    tap Downloads
+    sleep 2
+fi
+check "the file can be picked" shows e2e-import.conf
+tap e2e-import.conf
+check "the tunnel is listed under the file name" shows e2e-import
+tap Connect
+check "asks for the VPN permission" shows "Allow VPN"
+tap "Allow VPN"
+check "the system consent dialog appears again" shows OK
+tap OK
+sleep 2
+tap Connect
+check "the loaded tunnel carries traffic" via 10.99.0.2
+tap Disconnect
+check "the user can disconnect it" interface_down
+tap Delete
+check "the user can delete it" hides e2e-import
+a shell rm /sdcard/Download/e2e-import.conf
 
 a logcat -d >"$out/logcat.txt"
 check "no crash in the log" bash -c "! grep -A3 'FATAL EXCEPTION' '$out/logcat.txt' | grep -q '$PKG'"

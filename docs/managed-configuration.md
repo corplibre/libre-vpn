@@ -19,7 +19,7 @@ Without step 3 the user has to open the app and accept the Android VPN prompt on
 | `auto_connect` | bool | `false` | Connect when the configuration arrives and after a reboot (needs the VPN permission) |
 | `allow_switch` | bool | `false` | The user may choose another tunnel |
 | `allow_user_disconnect` | bool | `false` | The user may disconnect in the app. The choice lasts until reboot |
-| `allow_user_profiles` | bool | `false` | The user may add tunnels. No effect yet: the app has no import screen |
+| `allow_user_profiles` | bool | `false` | The user may add tunnels by loading a configuration file. They are kept apart from delivered ones, and a delivery never changes them |
 | `slot_owner` | choice | `vpn_app` | Who provides the VPN on this device. With `embedded`, `external` or `none` the app never starts a VPN. An unrecognised value counts as `none` |
 | `disable_config_export` | bool | `false` | Kept for compatibility. The app never exports managed tunnels |
 
@@ -62,3 +62,7 @@ Managed configurations are visible to the administrators of your MDM. Give every
 ## Compatibility
 
 `tunnels` elements with just `name` and `config`, as used by [managed-tunnel-android](https://github.com/corplibre/managed-tunnel-android), are read as WireGuard tunnels. The package name differs, so the configuration has to be assigned to this app.
+
+## Without management
+
+On a device without managed configuration the app offers "Load configuration file". Pick a wg-quick file; the tunnel is named after the file. The file is read natively and stored encrypted, and its content never reaches the JavaScript side.
