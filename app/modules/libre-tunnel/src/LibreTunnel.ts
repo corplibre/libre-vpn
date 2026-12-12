@@ -27,6 +27,7 @@ declare class LibreTunnelModule extends NativeModule<{ onChange(status: Status):
   disconnect(): Promise<Status>;
   requestPermission(): Promise<void>;
   pickProfile(): Promise<void>;
+  addProfile(name: string, content: string): Promise<Status>;
   removeProfile(name: string): Promise<Status>;
 }
 
