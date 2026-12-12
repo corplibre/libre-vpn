@@ -5,7 +5,10 @@ import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-n
 import LibreTunnel, { type Status } from './modules/libre-tunnel';
 import { messages as m, describe } from './messages';
 
-/** Shows what the administrator delivered. There are deliberately no input fields. */
+/**
+ * Shows the tunnels. There are deliberately no input fields; where policy allows it,
+ * the person can load a configuration file.
+ */
 export default function App() {
   const [status, setStatus] = useState<Status | null>(null);
 
@@ -53,7 +56,9 @@ export default function App() {
         <Button label={m.allow} onPress={() => LibreTunnel.requestPermission()} />
       )}
 
-      {status.tunnels.length === 0 && <Text style={styles.note}>{m.waiting}</Text>}
+      {status.tunnels.length === 0 && (
+        <Text style={styles.note}>{status.allowUserProfiles ? m.empty : m.waiting}</Text>
+      )}
 
       {status.tunnels.map((tunnel) => {
         const active = tunnel.name === status.activeTunnel;
@@ -70,9 +75,14 @@ export default function App() {
             {owner && active && status.allowUserDisconnect && (
               <Button label={m.disconnect} onPress={() => LibreTunnel.disconnect().then(setStatus)} />
             )}
+            {tunnel.addedByUser && !active && (
+              <Button label={m.remove} onPress={() => LibreTunnel.removeProfile(tunnel.name).then(setStatus)} />
+            )}
           </View>
         );
       })}
+
+      {status.allowUserProfiles && <Button label={m.load} onPress={() => LibreTunnel.pickProfile()} />}
 
       {status.problems.map((p, i) => (
         <Text key={i} style={styles.warning}>
@@ -99,7 +109,7 @@ const styles = StyleSheet.create({
   state: { fontSize: 20 },
   note: { color: '#555' },
   warning: { color: '#a33' },
-  row: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderColor: '#ddd', paddingTop: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderColor: '#ddd', paddingTop: 12, gap: 8 },
   name: { flex: 1 },
   tunnel: { fontSize: 18 },
   button: { backgroundColor: '#1d4ed8', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10 },

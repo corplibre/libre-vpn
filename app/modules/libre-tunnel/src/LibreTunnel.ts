@@ -13,7 +13,8 @@ export type Status = {
   alwaysOn: boolean;
   allowSwitch: boolean;
   allowUserDisconnect: boolean;
-  tunnels: { name: string; protocol: string }[];
+  allowUserProfiles: boolean;
+  tunnels: { name: string; protocol: string; addedByUser: boolean }[];
   problems: { tunnel: string | null; code: string }[];
   rxBytes: number;
   txBytes: number;
@@ -25,6 +26,8 @@ declare class LibreTunnelModule extends NativeModule<{ onChange(status: Status):
   connect(name: string): Promise<Status>;
   disconnect(): Promise<Status>;
   requestPermission(): Promise<void>;
+  pickProfile(): Promise<void>;
+  removeProfile(name: string): Promise<Status>;
 }
 
 export default requireNativeModule<LibreTunnelModule>('LibreTunnel');

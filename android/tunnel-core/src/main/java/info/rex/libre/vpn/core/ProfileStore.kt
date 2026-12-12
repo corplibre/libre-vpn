@@ -15,6 +15,7 @@ import javax.crypto.spec.GCMParameterSpec
 
 internal data class StoredState(
     val profiles: List<Profile> = emptyList(),
+    val userProfiles: List<Profile> = emptyList(),
     val userChoice: String? = null,
     val userDisconnected: Boolean = false,
 )
@@ -34,8 +35,10 @@ internal class ProfileStore(context: Context) {
             cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, data, 0, IV_LENGTH))
             val json = JSONObject(cipher.doFinal(data, IV_LENGTH, data.size - IV_LENGTH).decodeToString())
             val profiles = json.getJSONArray("profiles")
+            val own = json.optJSONArray("userProfiles") ?: JSONArray()
             StoredState(
                 profiles = (0 until profiles.length()).map { profiles.getJSONObject(it).toProfile() },
+                userProfiles = (0 until own.length()).map { own.getJSONObject(it).toProfile() },
                 userChoice = json.optString("userChoice").ifEmpty { null },
                 userDisconnected = json.optBoolean("userDisconnected"),
             )
@@ -49,6 +52,7 @@ internal class ProfileStore(context: Context) {
     fun save(state: StoredState) {
         val json = JSONObject()
             .put("profiles", JSONArray(state.profiles.map { it.toJson() }))
+            .put("userProfiles", JSONArray(state.userProfiles.map { it.toJson() }))
             .put("userChoice", state.userChoice ?: "")
             .put("userDisconnected", state.userDisconnected)
         val cipher = Cipher.getInstance(TRANSFORMATION)

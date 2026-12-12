@@ -2,7 +2,7 @@
 
 A VPN client for Android that is configured by your device management, not by the person holding the device. Apache-2.0.
 
-**Status: early development.** WireGuard with managed configuration works on an Android emulator. Nothing is released yet, and no binaries are published.
+**Status: early development.** WireGuard with managed configuration, or with a configuration file the user loads, works on an Android emulator. Nothing is released yet, and no binaries are published.
 
 - [Managed configuration reference](docs/managed-configuration.md)
 - [Design and roadmap](docs/design.md)
