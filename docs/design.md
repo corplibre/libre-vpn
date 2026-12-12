@@ -26,7 +26,7 @@ app (Expo UI)
 | Step | Contents |
 |---|---|
 | 1 (now) | WireGuard, managed configuration, always-on, Android |
-| 2 | Enrollment with a server, status reporting, network change handling, manual import |
+| 2 | Enrollment with a server, status reporting, network change handling, manual import. Done so far: file import, and the library side of fetching a tunnel from a server (not yet reachable from the app) |
 | 3 | OpenVPN (openvpn3 under MPL-2.0), certificates (EST, SCEP, KeyChain, PKCS#12) |
 | 4 | OpenConnect (libopenconnect, LGPL, dynamically linked) |
 | 5 | IKEv2 using the platform implementation |
