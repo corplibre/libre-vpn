@@ -12,7 +12,8 @@ export type WireGuardFields = {
 /** wg-quick text from the form. Empty fields are left out, and a value cannot add lines. */
 export function wireGuardConfig(f: WireGuardFields): string {
   const line = (key: string, value: string) => {
-    const clean = value.replace(/[\r\n#]/g, '').trim();
+    // A Japanese keyboard can produce full width letters and digits.
+    const clean = value.normalize('NFKC').replace(/[\r\n#]/g, '').trim();
     return clean ? `${key} = ${clean}\n` : '';
   };
   return (
