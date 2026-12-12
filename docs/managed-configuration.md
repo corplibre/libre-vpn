@@ -65,4 +65,4 @@ Managed configurations are visible to the administrators of your MDM. Give every
 
 ## Without management
 
-On a device without managed configuration the app offers "Load configuration file". Pick a wg-quick file; the tunnel is named after the file. The file is read natively and stored encrypted, and its content never reaches the JavaScript side.
+On a device without managed configuration the app offers two ways to add a connection. "Load configuration file": pick a wg-quick file; the tunnel is named after the file. The file is read natively, and its content never reaches the JavaScript side. "Add manually": type the name, keys, addresses and server; only what is typed passes from the screen to native storage. Both are stored encrypted and go through the same validation. Managed devices offer the same two only when `allow_user_profiles` is set.

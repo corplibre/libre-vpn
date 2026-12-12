@@ -1,16 +1,20 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { AddTunnel } from './AddTunnel';
+import { Button } from './Button';
 import LibreTunnel, { type Status } from './modules/libre-tunnel';
 import { messages as m, describe } from './messages';
 
 /**
- * Shows the tunnels. There are deliberately no input fields; where policy allows it,
- * the person can load a configuration file.
+ * Shows the tunnels. Where policy allows it (always on an unmanaged device), the person can add
+ * one from a configuration file or by typing it in.
  */
 export default function App() {
   const [status, setStatus] = useState<Status | null>(null);
+
+  const [adding, setAdding] = useState(false);
 
   const refresh = useCallback(() => {
     LibreTunnel.refresh().then(setStatus);
@@ -35,7 +39,7 @@ export default function App() {
   const connected = status.state === 'connected';
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <StatusBar style="dark" />
       <Text style={styles.title}>libre-vpn</Text>
       <Text style={styles.state} testID="state">
@@ -82,7 +86,24 @@ export default function App() {
         );
       })}
 
-      {status.allowUserProfiles && <Button label={m.load} onPress={() => LibreTunnel.pickProfile()} />}
+      {status.allowUserProfiles && !adding && (
+        <>
+          <Button label={m.load} onPress={() => LibreTunnel.pickProfile()} />
+          <Button label={m.manual} onPress={() => setAdding(true)} />
+        </>
+      )}
+      {status.allowUserProfiles && adding && (
+        <AddTunnel
+          onCancel={() => setAdding(false)}
+          onAdd={(name, content) =>
+            LibreTunnel.addProfile(name, content).then((next) => {
+              setStatus(next);
+              // A rejected entry stays on screen so that it can be corrected.
+              if (!next.error) setAdding(false);
+            })
+          }
+        />
+      )}
 
       {status.problems.map((p, i) => (
         <Text key={i} style={styles.warning}>
@@ -91,14 +112,6 @@ export default function App() {
         </Text>
       ))}
     </ScrollView>
-  );
-}
-
-function Button({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" style={styles.button} onPress={onPress}>
-      <Text style={styles.buttonLabel}>{label}</Text>
-    </Pressable>
   );
 }
 
@@ -112,6 +125,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', borderTopWidth: 1, borderColor: '#ddd', paddingTop: 12, gap: 8 },
   name: { flex: 1 },
   tunnel: { fontSize: 18 },
-  button: { backgroundColor: '#1d4ed8', borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10 },
-  buttonLabel: { color: '#fff', fontWeight: '600' },
 });

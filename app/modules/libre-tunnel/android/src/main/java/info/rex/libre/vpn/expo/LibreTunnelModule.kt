@@ -13,7 +13,10 @@ import info.rex.libre.vpn.core.Snapshot
 import info.rex.libre.vpn.core.Trigger
 import info.rex.libre.vpn.core.TunnelController
 
-/** State and actions only. Configuration content and keys never cross into JavaScript. */
+/**
+ * State and actions. Delivered configuration and stored keys never cross into JavaScript; only what
+ * the person types into the add form goes the other way, into native storage.
+ */
 class LibreTunnelModule : Module() {
   private val context get() = appContext.reactContext ?: throw CodedException("no_context")
   private val controller get() = TunnelController.get(context)
@@ -49,6 +52,11 @@ class LibreTunnelModule : Module() {
       val activity = appContext.currentActivity ?: throw CodedException("no_activity")
       val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
       activity.startActivityForResult(intent, REQUEST_FILE)
+    }
+
+    /** A connection typed in by the person. The same policy and validation as a file apply. */
+    AsyncFunction("addProfile") { name: String, content: String, promise: Promise ->
+      controller.importProfile(name, content) { promise.resolve(it.toMap()) }
     }
 
     AsyncFunction("removeProfile") { name: String, promise: Promise ->
