@@ -6,5 +6,12 @@
         <meta-data
             android:name="android.content.APP_RESTRICTIONS"
             android:resource="@xml/libre_vpn_restrictions" />
+
+        <!-- Read-only connection state for the Libre Corp phone app; no operations, no
+             configuration. The provider checks who asks. -->
+        <provider
+            android:name="info.rex.libre.vpn.expo.StatusProvider"
+            android:authorities="info.rex.libre.vpn.status"
+            android:exported="true" />
     </application>
 </manifest>
