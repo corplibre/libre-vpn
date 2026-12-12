@@ -1,20 +1,24 @@
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AddTunnel } from './AddTunnel';
 import { Button } from './Button';
 import LibreTunnel, { type Status } from './modules/libre-tunnel';
+import { Menu, type MenuItem } from './Menu';
 import { messages as m, describe } from './messages';
 
+const PROJECT_URL = 'https://www.re-x.info/projects/libre-corp/';
+
 /**
- * Shows the tunnels. Where policy allows it (always on an unmanaged device), the person can add
- * one from a configuration file or by typing it in.
+ * The state and the connections; only what is needed at the moment. Where policy allows it (always
+ * on an unmanaged device), the button in the top right adds one from a file or by typing it in.
  */
 export default function App() {
   const [status, setStatus] = useState<Status | null>(null);
 
   const [adding, setAdding] = useState(false);
+  const [menu, setMenu] = useState<MenuItem[] | null>(null);
 
   const refresh = useCallback(() => {
     LibreTunnel.refresh().then(setStatus);
@@ -41,7 +45,30 @@ export default function App() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <StatusBar style="dark" />
-      <Text style={styles.title}>libre-vpn</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>libre-vpn</Text>
+        {!adding && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={status.allowUserProfiles ? m.add : m.more}
+            style={styles.add}
+            onPress={() =>
+              setMenu([
+                ...(status.allowUserProfiles
+                  ? [
+                      { label: m.load, onPress: () => void LibreTunnel.pickProfile() },
+                      { label: m.manual, onPress: () => setAdding(true) },
+                    ]
+                  : []),
+                { label: m.about, onPress: () => void Linking.openURL(PROJECT_URL) },
+              ])
+            }
+          >
+            <Text style={styles.addLabel}>{status.allowUserProfiles ? '＋' : '⋯'}</Text>
+          </Pressable>
+        )}
+      </View>
+      <Menu items={menu} onClose={() => setMenu(null)} />
       <Text style={styles.state} testID="state">
         {m.state[status.state]}
         {status.activeTunnel ? ` — ${status.activeTunnel}` : ''}
@@ -61,14 +88,29 @@ export default function App() {
       )}
 
       {status.tunnels.length === 0 && (
-        <Text style={styles.note}>{status.allowUserProfiles ? m.empty : m.waiting}</Text>
+        <Text style={styles.empty}>{status.allowUserProfiles ? m.empty : m.waiting}</Text>
       )}
 
       {status.tunnels.map((tunnel) => {
         const active = tunnel.name === status.activeTunnel;
         const selectable = status.allowSwitch || tunnel.name === status.selectedTunnel;
         return (
-          <View key={tunnel.name} style={styles.row}>
+          <Pressable
+            key={tunnel.name}
+            style={styles.row}
+            // Deleting is rare, so it stays out of sight until the row is held.
+            onLongPress={
+              tunnel.addedByUser && !active
+                ? () =>
+                    setMenu([
+                      {
+                        label: m.remove,
+                        onPress: () => void LibreTunnel.removeProfile(tunnel.name).then(setStatus),
+                      },
+                    ])
+                : undefined
+            }
+          >
             <View style={styles.name}>
               <Text style={styles.tunnel}>{tunnel.name}</Text>
               <Text style={styles.note}>{tunnel.protocol}</Text>
@@ -79,19 +121,10 @@ export default function App() {
             {owner && active && status.allowUserDisconnect && (
               <Button label={m.disconnect} onPress={() => LibreTunnel.disconnect().then(setStatus)} />
             )}
-            {tunnel.addedByUser && !active && (
-              <Button label={m.remove} onPress={() => LibreTunnel.removeProfile(tunnel.name).then(setStatus)} />
-            )}
-          </View>
+          </Pressable>
         );
       })}
 
-      {status.allowUserProfiles && !adding && (
-        <>
-          <Button label={m.load} onPress={() => LibreTunnel.pickProfile()} />
-          <Button label={m.manual} onPress={() => setAdding(true)} />
-        </>
-      )}
       {status.allowUserProfiles && adding && (
         <AddTunnel
           onCancel={() => setAdding(false)}
@@ -118,7 +151,11 @@ export default function App() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#fff' },
   content: { padding: 24, paddingTop: 64, gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { fontSize: 28, fontWeight: '700' },
+  add: { paddingHorizontal: 12, paddingVertical: 4 },
+  addLabel: { fontSize: 28, color: '#1d4ed8' },
+  empty: { color: '#555', textAlign: 'center', paddingVertical: 96 },
   state: { fontSize: 20 },
   note: { color: '#555' },
   warning: { color: '#a33' },

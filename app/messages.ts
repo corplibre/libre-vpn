@@ -10,6 +10,9 @@ const en = {
   load: 'Load configuration file',
   remove: 'Delete',
   manual: 'Add manually',
+  add: 'Add connection',
+  more: 'More',
+  about: 'About Libre Corp',
   save: 'Save',
   cancel: 'Cancel',
   fields: {
@@ -23,7 +26,7 @@ const en = {
     allowedIps: 'Allowed IPs',
     keepalive: 'Keepalive seconds',
   },
-  empty: 'No connections yet. Load a WireGuard configuration file or add one manually.',
+  empty: 'No connections yet. Add one with ＋.',
   problem: 'Configuration problem',
 };
 
@@ -39,6 +42,9 @@ const ja: typeof en = {
   load: '設定ファイルを読み込む',
   remove: '削除',
   manual: '手動で追加',
+  add: '接続を追加',
+  more: 'その他',
+  about: 'Libre Corp について',
   save: '保存',
   cancel: 'キャンセル',
   fields: {
@@ -52,7 +58,7 @@ const ja: typeof en = {
     allowedIps: '通すアドレス（AllowedIPs）',
     keepalive: 'キープアライブ（秒）',
   },
-  empty: '接続先がありません。WireGuard の設定ファイルを読み込むか、手動で追加してください。',
+  empty: '接続先がありません。右上の ＋ から追加できます。',
   problem: '設定に問題があります',
 };
 
