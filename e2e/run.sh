@@ -42,6 +42,12 @@ tap() {
     [ -n "$xy" ] && read -r x1 y1 x2 y2 <<<"$xy" && a shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
 }
 
+hold() {
+    local xy
+    xy=$(screen | tr '>' '\n' | sed -n "s/.*text=\"$1\".*bounds=\"\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]\".*/\1 \2 \3 \4/p" | head -1)
+    [ -n "$xy" ] && read -r x1 y1 x2 y2 <<<"$xy" && a shell input swipe $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) $(((x1 + x2) / 2)) $(((y1 + y2) / 2)) 1200
+}
+
 # check DESCRIPTION COMMAND...: retries for up to about 30 seconds.
 check() {
     local what=$1
@@ -148,7 +154,7 @@ check "shows the managed tunnel" shows office
 check "no disconnect button unless allowed" hides Disconnect
 a shell "grep -c 'android.widget.EditText' /sdcard/ui.xml" >"$out/edittexts.txt" 2>/dev/null
 check "no input fields" grep -qx 0 "$out/edittexts.txt"
-check "no file import unless allowed" hides "Load configuration file"
+check "no file import unless allowed" hides "＋"
 a exec-out screencap -p >"$out/managed.png"
 push "{'tunnels': [office], 'allow_user_disconnect': True}"
 check "disconnect button when allowed" shows Disconnect
@@ -158,7 +164,7 @@ check "connect button is offered" shows Connect
 tap Connect
 check "connect button reconnects" via 10.99.0.2
 push "{'tunnels': [office], 'allow_user_profiles': True}"
-check "file import when allowed" shows "Load configuration file"
+check "file import when allowed" shows "＋"
 push "{}"
 a shell am force-stop $PKG
 push "{'auto_connect': False}"
@@ -187,7 +193,9 @@ a uninstall $PKG >/dev/null
 a install "$apk" >/dev/null || exit 1
 a push "$out/client1.conf" /sdcard/Download/e2e-import.conf >/dev/null
 a shell am start -n $PKG/.MainActivity >/dev/null
-check "offers to load a file" shows "Load configuration file"
+check "offers to add a connection" shows "＋"
+tap "＋"
+sleep 1
 tap "Load configuration file"
 sleep 3
 # The picker may open on the list of recent files.
@@ -211,6 +219,9 @@ tap Connect
 check "the loaded tunnel carries traffic" via 10.99.0.2
 tap Disconnect
 check "the user can disconnect it" interface_down
+# Delete is in the menu that holding the row opens.
+hold wireguard
+sleep 1
 tap Delete
 check "the user can delete it" hides e2e-import
 a shell rm /sdcard/Download/e2e-import.conf
