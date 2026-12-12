@@ -37,3 +37,15 @@ app (Expo UI)
 - Reconnecting when the network changes (Wi-Fi to mobile)
 - Testing on physical devices and with third-party MDM products
 - Release signing and distribution
+
+## Access with subscriber authentication (decided 2026-12-12, not implemented)
+
+libre-vpn is also meant as an access entry where bringing the tunnel up authenticates the subscriber:
+
+- the app speaks **IKEv2 with EAP**; the gateway delegates authentication to **RADIUS**, which checks
+  the subscriber in the HSS, so that Wi-Fi admission, the tunnel and IMS share one identity;
+- the app never speaks RADIUS, and new authentication methods are added on the gateway side.
+
+Open: the first EAP method (EAP-MSCHAPv2 is proposed), how to limit the tunnel to chosen apps with
+the Android platform IKEv2 client, and whether IKEv2 moves ahead of OpenVPN and OpenConnect in the
+roadmap.
